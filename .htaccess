@@ -1,0 +1,50 @@
+# Verberg directorylijsten
+Options -Indexes
+
+# Forceer www (301 redirect).
+# HTTPS-regel (RewriteCond %{HTTPS}) bewust WEG: deze hosting doet SSL
+# offloading voor Apache, waardoor %{HTTPS} altijd "off" is en de regel
+# https://www.martnl.nl naar zichzelf terugstuurt (eindeloze 301-lus, site
+# onbereikbaar). Het hostingpaneel forceert HTTP->HTTPS al zelf (live
+# gecontroleerd 9 nov 2026). Niet opnieuw toevoegen.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Stuur non-www (martnl.nl) door naar www (www.martnl.nl)
+  RewriteCond %{HTTP_HOST} ^martnl\.nl$ [NC]
+  RewriteRule ^(.*)$ https://www.martnl.nl/$1 [L,R=301]
+</IfModule>
+
+# Bescherm gevoelige bestanden
+<FilesMatch "^(\.htaccess|\.env)$">
+  Require all denied
+</FilesMatch>
+
+# Beveiligingsheaders
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP-bestanden in /api/ zijn alleen via POST bedoeld
+# (de PHP-scripts zelf controleren dit ook)
+
+# Gzip-compressie voor snellere laadtijden
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# Browser-caching voor statische assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg        "access plus 1 month"
+  ExpiresByType image/png         "access plus 1 month"
+  ExpiresByType image/webp        "access plus 1 month"
+  ExpiresByType text/css          "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# UTF-8 standaard
+AddDefaultCharset UTF-8

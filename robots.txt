@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /design_handoff_martin_website/
+Disallow: /martnl.zip
+
+Sitemap: https://www.martnl.nl/sitemap.xml
